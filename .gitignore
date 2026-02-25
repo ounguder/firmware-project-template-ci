@@ -1,5 +1,6 @@
 # Machine-specific and secret files
 CLAUDE.local.md
+MEMORY.md
 .env
 secrets.h
 *.token
