@@ -39,7 +39,8 @@ is periodically updated.
 │       ├── session-start.md ← /session-start skill
 │       ├── session-end.md   ← /session-end skill
 │       ├── sync-vault.md    ← /sync-vault skill
-│       └── promote.md       ← /promote skill
+│       ├── promote.md       ← /promote skill
+│       └── sync-status.md   ← /sync-status skill
 └── docs/, Report/, lessonsLearned/, src/, include/, tests/
     └── (blank firmware template files — current best state)
 ```
@@ -47,6 +48,11 @@ is periodically updated.
 ## How to Work on This Repository
 
 Open it with Claude and use one of three modes:
+
+> **First-time setup:** This repository works alongside
+> [`claude-global-config`](https://github.com/ounguder/claude-global-config) (the `/new-project`
+> global skill and `setup.ps1`). Clone both and run `setup.ps1` once per machine.
+> See `WORKFLOW.md` → "First-Time Machine Setup" for the full steps.
 
 **Propose an improvement** — triggered by something observed in a real project:
 > *"In a real project I noticed X. Should we update the template?"*
@@ -65,16 +71,11 @@ Claude reads all files and ranks proposed next steps.
 
 ## Current Version
 
-See [CHANGELOG.md](./CHANGELOG.md) — current version: **v2.0.0**
+See [CHANGELOG.md](./CHANGELOG.md) — current version: **v3.1.0**
 
 ## Improvement Backlog
 
-See [IMPROVEMENTS.md](./IMPROVEMENTS.md) — currently **8 open improvements** (IMP-016 through IMP-023).
-
-High-priority open items:
-- `IMP-016` — `/session-end` must commit all modified git-tracked files, not just docs
-- `IMP-017` — Vault file rename/delete leaves stale orphan files
-- `IMP-018` — TEMPLATE-GUIDE.md workflow sections describe old pre-vault-sync workflow
+See [IMPROVEMENTS.md](./IMPROVEMENTS.md) — currently **no open improvements**.
 
 ## Design Decisions
 

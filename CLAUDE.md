@@ -52,6 +52,12 @@ See @.claude/rules/governance.md
 - ALWAYS keep template files blank — no project-specific content ever
 - Do not commit CLAUDE.local.md
 
+## One-Time Setup (per machine)
+
+Before running `vault-sync.py` on this machine: open `VAULT-BLUEPRINT.md` and fill in the
+`vault.root` field with your local Obsidian vault path. Then run `pip install -r requirements.txt`.
+
 ## Current Status
-See @IMPROVEMENTS.md for the backlog.
-See @CHANGELOG.md for full version history.
+
+**v3.1.0 — 2026-03-01.** No open improvements.
+See @IMPROVEMENTS.md for the backlog. See @CHANGELOG.md for full version history.

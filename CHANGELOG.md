@@ -10,6 +10,32 @@ Versioning scheme:
 
 ---
 
+## [3.1.0] — 2026-03-01
+
+**Patch/minor release — documentation corrections from /simulate-user findings.**
+
+Source: `Report/user-simulation-20260301.md`
+
+### Critical Fix
+
+- `IMPROVEMENTS.md` — removed 16 orphan "Proposed" entries (IMP-016 through IMP-023 and
+  IMP-001 through IMP-008) that remained in the file after being applied. They were sitting
+  inside the "Applied (v2.0.0)" section with `Status: Proposed`, creating a data integrity
+  risk where a Claude agent could re-apply already-completed improvements.
+
+### Documentation Corrections
+
+- `README.md` — updated current version from v2.0.0 to v3.1.0; removed stale "8 open
+  improvements" backlog count (now 0 open); removed stale IMP-016/017/018 high-priority
+  callouts; added `claude-global-config` first-time setup note; added `sync-status.md` to
+  repository structure listing
+- `WORKFLOW.md` — added `/sync-status` to the skills overview table and Quick Reference table
+  (was missing despite the skill being added in v3.0.0)
+- `CLAUDE.md` — added "One-Time Setup" section documenting the `vault.root` fill-in step
+  required before vault-sync.py works on a new machine; added Current State summary line
+
+---
+
 ## [3.0.0] — 2026-03-01
 
 **Major release — new files: /sync-status skill, platformio.ini, CMakeLists.txt, GitHub Actions CI, RTOS rules, Report and LessonLearned templates. Section additions to safety.md, HANDOFF.md, HARDWARE.md.**
