@@ -98,23 +98,86 @@ Rejected because commit messages are too brief and not read by Claude at startup
 
 ---
 
-## DEC-006 — Report/ and lessonsLearned/ are the vault sync targets
+## DEC-006 — Sync scope: docs/, Report/, lessonsLearned/, CLAUDE.md, VAULT-BLUEPRINT.md, .claude/rules/
 
-**Decision:** Only `Report/` and `lessonsLearned/` are listed in `VAULT-BLUEPRINT.md`
-as sync targets. Other docs (FSD.md, PROTOCOL.md, etc.) are copied manually.
+**Decision:** `vault-sync.py` syncs the following paths from local project to vault (and back):
+`docs/`, `Report/`, `lessonsLearned/`, `CLAUDE.md`, `VAULT-BLUEPRINT.md`, `.claude/rules/`.
+Source code (`src/`, `include/`, `tests/`) and machine-specific files (`CLAUDE.local.md`) are excluded.
 
-**Rationale:** Reports and lessons learned are knowledge that should persist and
-be searchable across projects in the Obsidian vault. They accumulate over time
-and benefit from being in one place.
+**Note (superseding v1.0.0 decision):** The original v1.0.0 decision restricted sync to
+`Report/` and `lessonsLearned/` only, with other docs copied manually. This was revised
+at v2.0.0 when `vault-sync.py` replaced the manual copy approach. The expanded scope
+allows Obsidian to be a full documentation editing surface — not just an archive.
 
-Technical specs (FSD, PROTOCOL, HARDWARE) are project-specific and tightly coupled
-to the codebase. They are more useful alongside the code than in the vault.
-Copying them to the vault manually means the developer consciously decides which
-ones are worth preserving — preventing vault flooding with stale spec files.
+**Rationale for full docs/ sync:**
+`docs/FSD.md`, `docs/HARDWARE.md`, and `docs/PROTOCOL.md` are actively edited during
+development. Engineers need to be able to open them in Obsidian (graph view, backlinks,
+Dataview) and have changes propagate back automatically. The two-way sync and conflict
+detection in `vault-sync.py` make this safe without the risk of silent overwrites.
 
-**Trade-off considered:** Syncing all `.md` files automatically.
-Rejected because it would fill the vault with low-value intermediate files
-(BRING-UP.md, DEBUGGING.md, HANDOFF.md) that are only useful in the project context.
+**Rationale for excluding source code:**
+`src/`, `include/`, `tests/` belong in GitHub — the canonical code store. The vault is
+documentation-only. Keeping code and docs in their respective canonical systems prevents
+confusion about which is authoritative.
+
+**Trade-off considered:** Syncing ALL `.md` files automatically (including HANDOFF.md,
+DEBUGGING.md, BRING-UP.md). This would flood the vault with files useful only in-project
+context. The explicit whitelist keeps vault content high-value.
+
+---
+
+## DEC-007 — vault-sync.py architecture: SHA-256 state, three-way logic, lockfile
+
+**Decision:** `vault-sync.py` uses:
+- A SHA-256 checksum state file (`.vault-sync-state.json`) as the "last known good" baseline
+- Three-way reconciliation logic (not simple timestamp or overwrite)
+- A lockfile (`.vault-sync.lock`) to enforce single-instance per project
+- Separate debounce timers (2 s local / 5 s vault) to absorb burst saves
+
+**Rationale for three-way logic:**
+Simple "newer wins" timestamp logic is unreliable on Windows (FAT, network shares, Obsidian
+Sync writes at unpredictable times). SHA-256 checksums are content-addressable and do not
+depend on filesystem timestamps. Three-way logic (local changed, vault changed, both changed)
+makes the source of truth explicit and surfaces conflicts rather than silently discarding edits.
+
+**Rationale for separate debounce timers:**
+VS Code triggers rapid save events on auto-format (2 s debounce absorbs these).
+Obsidian Sync may write a file in multiple bursts as it downloads and patches (5 s debounce
+waits for the write to settle before reading the file).
+
+**Rationale for conflict behavior:**
+On conflict (both sides changed since last sync), the vault version is saved as
+`{file}.obsidian-{timestamp}.md` alongside the local file. State is NOT updated.
+This means the conflict is re-detected on every reconciliation until manually resolved —
+it is never silently forgotten. The engineer sees the alert on every startup until they merge.
+
+**Trade-off considered:** Git-style three-way merge (auto-merge non-overlapping changes).
+Rejected because the files are Markdown documents, not code — partial merges can produce
+invalid structure (broken YAML frontmatter, table formatting). Better to show the conflict
+clearly and let the engineer merge manually.
+
+---
+
+## DEC-008 — Skills (.claude/commands/) as encoded workflow containers
+
+**Decision:** Recurring workflows (session start, session end, vault sync, knowledge promotion)
+are encoded as `.md` files in `.claude/commands/`. Each skill file contains step-by-step
+instructions Claude executes when invoked via `/skill-name`.
+
+**Rationale:**
+Without encoded skills, every session requires re-explaining the workflow to Claude from scratch.
+This produces inconsistent results and erodes the session setup time budget. Skill files make
+the workflow deterministic: every `/session-start` runs the same 6 steps in the same order,
+regardless of which machine or which Claude instance is used.
+
+Skill files are version-controlled alongside the template. Improvements to the workflow
+(e.g. adding a step to /session-end) propagate to all future projects automatically by
+updating the template — no per-project edits needed.
+
+**Trade-off considered:** Encoding workflows in CLAUDE.md as a long "Session Protocol" section.
+Rejected because (a) it would push CLAUDE.md well beyond the 150-line limit (see DEC-001),
+and (b) CLAUDE.md is read entirely at every session start — long protocol text would compete
+with hardware and rules for attention. Skills are loaded on-demand when the user invokes them.
 
 ---
 

@@ -25,11 +25,21 @@ is periodically updated.
 ├── DECISIONS.md        ← why the template is structured the way it is
 ├── IMPROVEMENTS.md     ← backlog of proposed improvements with priority and status
 ├── VAULT-BLUEPRINT.md  ← vault sync config (this repo lives in 99 - Meta / AI Development)
-├── .claude/rules/
-│   ├── governance.md   ← rules for how Claude must work on this CI project
-│   ├── coding-style.md ← blank firmware rules template
-│   ├── hardware.md     ← blank firmware rules template
-│   └── safety.md       ← blank firmware rules template
+├── WORKFLOW.md         ← complete workflow guide (daily sessions, vault sync, knowledge promotion)
+├── vault-sync.py       ← two-way file sync between local project and Obsidian vault
+├── firmware-init.py    ← project initialization script (run via /new-project)
+├── requirements.txt    ← Python dependencies (watchdog, PyYAML)
+├── .claude/
+│   ├── rules/
+│   │   ├── governance.md   ← rules for how Claude must work on this CI project
+│   │   ├── coding-style.md ← blank firmware rules template
+│   │   ├── hardware.md     ← blank firmware rules template
+│   │   └── safety.md       ← blank firmware rules template
+│   └── commands/
+│       ├── session-start.md ← /session-start skill
+│       ├── session-end.md   ← /session-end skill
+│       ├── sync-vault.md    ← /sync-vault skill
+│       └── promote.md       ← /promote skill
 └── docs/, Report/, lessonsLearned/, src/, include/, tests/
     └── (blank firmware template files — current best state)
 ```
@@ -55,23 +65,22 @@ Claude reads all files and ranks proposed next steps.
 
 ## Current Version
 
-See [CHANGELOG.md](./CHANGELOG.md) — current version: **v1.0.0**
+See [CHANGELOG.md](./CHANGELOG.md) — current version: **v2.0.0**
 
 ## Improvement Backlog
 
-See [IMPROVEMENTS.md](./IMPROVEMENTS.md) — currently **8 open improvements**.
+See [IMPROVEMENTS.md](./IMPROVEMENTS.md) — currently **8 open improvements** (IMP-016 through IMP-023).
 
-Highlights:
-- `IMP-001` — Add structured frontmatter to Report and lessonsLearned files (Dataview support)
-- `IMP-002` — Add `platformio.ini` template
-- `IMP-003` — Add RTOS-specific rules file
-- `IMP-004` — Add GitHub Actions CI template
+High-priority open items:
+- `IMP-016` — `/session-end` must commit all modified git-tracked files, not just docs
+- `IMP-017` — Vault file rename/delete leaves stale orphan files
+- `IMP-018` — TEMPLATE-GUIDE.md workflow sections describe old pre-vault-sync workflow
 
 ## Design Decisions
 
 See [DECISIONS.md](./DECISIONS.md) for the rationale behind every structural choice —
 why files are split the way they are, why the template is kept blank, why YAML frontmatter
-was chosen for `VAULT-BLUEPRINT.md`, and more.
+was chosen for `VAULT-BLUEPRINT.md`, how vault-sync.py's three-way logic works, and more.
 
 ## Related Repositories
 

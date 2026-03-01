@@ -1,110 +1,73 @@
 ---
-# VAULT BLUEPRINT — read by sync automation tools
-# Edit the hierarchy section to match where this project sits in your Obsidian vault.
-# The script will build the full destination path by joining base_folder + hierarchy.
-# If any folder in the path does not exist in the vault, the script will create it.
+# VAULT-BLUEPRINT.md — firmware-project-template-ci
+# This meta-project's own vault sync config.
+# vault.root must be filled once per machine — not initialized via firmware-init.py.
+# Run vault-sync.py from this folder to start two-way sync with the vault.
+
+project:
+  name: firmware-project-template-ci
+  main_project: ""
+  sub_project: ""
+  component: "AI Development"
+  task: ""
+  primary_board: ""
+  github_repo: "https://github.com/ounguder/firmware-project-template-ci"
 
 vault:
-  base_folder: "99 - Meta"
-  hierarchy:
-    - "AI Development"
-    - "firmware-project-template-ci"
+  root: "[fill in per machine: e.g. C:/Users/you/obsidian-git/obsidian-git]"
+  project_path: "99 - Meta/AI Development/firmware-project-template-ci"
 
 sync:
-  - source_folder: "Report"
-    vault_folder: "Report"
-    include: "*.md"
-    exclude_patterns:
-      - "*.local.md"
+  include:
+    - Report/
+    - lessonsLearned/
+    - CLAUDE.md
+    - VAULT-BLUEPRINT.md
+  exclude:
+    - CLAUDE.local.md
+    - MEMORY.md
+    - .vault-sync-state.json
+    - "*.obsidian-*.md"
 
-  - source_folder: "lessonsLearned"
-    vault_folder: "Lessons Learned"
-    include: "*.md"
-    exclude_patterns:
-      - "*.local.md"
 ---
 
 # Vault Blueprint — firmware-project-template-ci
 
-This file tells automation scripts where to copy project documents into the Obsidian vault.
-It is machine-readable (YAML frontmatter) and human-readable (this section).
+This file tells `vault-sync.py` where to sync this project's documents into the Obsidian vault.
+It is machine-readable (YAML frontmatter above) and human-readable (this section).
 
-This meta-project lives under `99 - Meta / AI Development /` in the vault
-since it is a tooling/workflow resource, not a deliverable project.
-
----
-
-## How It Works
-
-A sync script reads the YAML frontmatter above and:
-
-1. Builds the destination path in the vault:
-   ```
-   {vault_root} / {base_folder} / {hierarchy[0]} / {hierarchy[1]} / ... / {source_folder}
-   ```
-
-2. Creates any missing folders along the path.
-
-3. Copies all `.md` files from each `source_folder` into the corresponding `vault_folder`,
-   skipping files that match `exclude_patterns`.
-
-**Example:** with the hierarchy `EcoTwin → Demo Setup → Testing → iot-backend`,
-a file at `Report/test-results-2025-03.md` in this project would be copied to:
-```
-{vault_root}/01 - Projects/EcoTwin/Demo Setup/Testing/iot-backend/Report/test-results-2025-03.md
-```
+This meta-project lives under `99 - Meta / AI Development /` in the vault —
+it is a tooling/workflow resource, not a deliverable firmware project.
 
 ---
 
-## How to Fill In the Hierarchy
+## Setup (per machine)
 
-- Set `hierarchy` to match the exact folder names in your Obsidian vault
-- Remove levels that do not apply (e.g. if this is a top-level project with no parent, keep only one level)
-- The last entry should be this repository's name
-- Folder names must match exactly — the script does not fuzzy-match
-
-**1-level (standalone project):**
-```yaml
-hierarchy:
-  - "iot-backend"
-```
-
-**2-level (project → repo):**
-```yaml
-hierarchy:
-  - "EcoTwin"
-  - "iot-backend"
-```
-
-**4-level (main → sub → phase → repo):**
-```yaml
-hierarchy:
-  - "EcoTwin"
-  - "Demo Setup"
-  - "Testing"
-  - "iot-backend"
-```
+1. Set `vault.root` in the YAML frontmatter above to your Obsidian vault root path.
+2. Run `pip install -r requirements.txt` once.
+3. Run `python vault-sync.py` to start continuous sync, or `python vault-sync.py --once` for one-shot.
 
 ---
 
-## Sync Folders
+## What Syncs
 
-| Source (project folder) | Destination (vault subfolder) | What goes here |
-|------------------------|------------------------------|----------------|
-| `Report/`              | `Report/`                    | Technical reports, test results, architecture summaries |
-| `lessonsLearned/`      | `Lessons Learned/`           | Post-mortems, retrospectives, bug analyses |
-
-To add more folders to the sync, add entries under `sync:` in the frontmatter.
+| Path | Synced? | Reason |
+|---|---|---|
+| `Report/` | Yes | CI project reports |
+| `lessonsLearned/` | Yes | Retrospectives |
+| `CLAUDE.md` | Yes | Agent briefing |
+| `VAULT-BLUEPRINT.md` | Yes | This file — visible in vault for reference |
+| `CHANGELOG.md` | No | CI governance docs stay in GitHub only |
+| `IMPROVEMENTS.md` | No | CI governance docs stay in GitHub only |
+| `DECISIONS.md` | No | CI governance docs stay in GitHub only |
+| `CLAUDE.local.md` | No | Machine-specific — never leaves this machine |
+| `MEMORY.md` | No | Session context — stays local |
 
 ---
 
-## Machine-Readable Fields Reference
+## Conflict Resolution
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `vault.base_folder` | string | Top-level folder in the Obsidian vault where all projects live |
-| `vault.hierarchy` | list of strings | Ordered folder names from root to this project |
-| `sync[].source_folder` | string | Folder in this project repo to copy from |
-| `sync[].vault_folder` | string | Subfolder name to create under the project path in the vault |
-| `sync[].include` | glob string | File pattern to copy (typically `*.md`) |
-| `sync[].exclude_patterns` | list of globs | Files to skip (machine-specific or secret files) |
+If both local and vault were edited since last sync, vault-sync.py saves the vault version as
+`{file}.obsidian-{timestamp}.md` alongside the local file — never silently discarding either.
+
+Merge manually, then run `python vault-sync.py --once` to resync.
