@@ -10,6 +10,39 @@ Versioning scheme:
 
 ---
 
+## [3.1.1] — 2026-03-01
+
+**Patch release — blank template corrections from /simulate-user findings.**
+
+Source: `firmware-project-template/Report/user-simulation-20260301.md`
+Applied to: `firmware-project-template` (commit 3dcd2df)
+
+### Critical Fix
+
+- `Report/` — deleted `engineer-simulation-report.md` and `phase2-phase3-review.md`
+  from the blank template. Both were real CI simulation artifacts that `shutil.copytree`
+  was propagating into every new project initialized with `/new-project`. Only
+  `(TEMPLATE) Report.md` should be present in the blank template's `Report/`.
+
+### Documentation Corrections
+
+- `CLAUDE.md` (blank stub) — replaced old interview instruction
+  *"Start Claude and say: 'Let's set up a new firmware project...'"* with
+  *"This file is filled automatically during /new-project (Phase 3). To initialize: run
+  `claude`, then `/new-project`. The only file you fill manually is CLAUDE.local.md."*
+  Removes the pre-skill fallback path that contradicted the README.
+- `README.md` — added `sync-status.md ← /sync-status skill` to the `.claude/commands/`
+  structure listing (was missing despite the skill being present since v3.0.0)
+- `VAULT-BLUEPRINT.md` — replaced `C:\Users\ungud\...` with `C:\Users\{your-username}\...`
+  in the "Vault Path Example" section
+
+### Verified No-Op
+
+- `__pycache__/` — confirmed not tracked (`git ls-files` returns empty); gitignored and
+  excluded from `copytree`. No action required.
+
+---
+
 ## [3.1.0] — 2026-03-01
 
 **Patch/minor release — documentation corrections from /simulate-user findings.**
