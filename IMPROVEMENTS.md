@@ -10,6 +10,183 @@ Status: **Proposed** / **Approved** / **In Progress** / **Applied** / **Rejected
 
 ## Open
 
+*(No open improvements — all items applied as of v3.0.0.)*
+
+---
+
+## Applied (v2.1.0 – v3.0.0)
+
+### IMP-023 — Add /sync-status skill
+**Priority:** Low
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Added `.claude/commands/sync-status.md`. Reads `.vault-sync.lock` for PID, checks if process is alive, reports running/not-running/stale. Also reports last sync state from `.vault-sync-state.json`.
+
+---
+
+### IMP-022 — /new-project: summarise vault-sync --once output in human-readable form
+**Priority:** Low
+**Status:** Applied — v2.2.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Updated `claude-global-config/commands/new-project.md` Step 3.4: after running `vault-sync.py --once`, Claude reads the output and prints a human-readable summary (files synced, conflict warnings, or "vault is already up to date"). Raw log lines are not printed.
+
+---
+
+### IMP-021 — /session-start: bound the 08-Knowledge scan for large vaults
+**Priority:** Low
+**Status:** Applied — v2.1.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Updated `/session-start` Step 4: scans only filenames (not file contents). Caps at 200 files — prints notice if exceeded: *"08-Knowledge is large — scanned top 200 files by name. Run /promote to search for specific topics manually."*
+
+---
+
+### IMP-020 — /session-start: report vault-sync.py PID and document stop procedure
+**Priority:** Low
+**Status:** Applied — v2.1.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:**
+1. `/session-start` Step 5: after starting vault-sync.py, reads `.vault-sync.lock` and reports: *"vault-sync.py started (PID {pid}). Continuous sync is active. It will be stopped at /session-end."*
+2. `/session-end` Step 3 (new): reads `.vault-sync.lock`, kills the process by PID before committing.
+
+---
+
+### IMP-019 — firmware-init.py: add docstring explaining its presence in project copies
+**Priority:** Low
+**Status:** Applied — v2.1.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Added a prominent comment block after the import section of `firmware-init.py` explaining that the script is copied into every new project by `/new-project` and should only be run from `firmware-project-template/` to initialize a NEW project.
+
+---
+
+### IMP-018 — TEMPLATE-GUIDE.md workflow sections describe old pre-vault-sync workflow
+**Priority:** High
+**Status:** Applied — v2.2.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Removed "Workflow: Starting a New Project", "Workflow: Daily Session", and "Workflow: New Frame or Protocol Change" sections from `TEMPLATE-GUIDE.md`. Replaced with a single `## Workflow` section pointing to `WORKFLOW.md`. `TEMPLATE-GUIDE.md` is now a file-by-file reference only.
+
+---
+
+### IMP-017 — Vault file rename/delete leaves stale orphan files
+**Priority:** High
+**Status:** Applied — v2.2.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied (two parts):**
+1. Added "Renaming or deleting files" section to `WORKFLOW.md` explaining the manual cleanup procedure.
+2. Added `--clean` flag to `vault-sync.py`: lists files present in the vault project folder but absent locally, without deleting anything.
+
+---
+
+### IMP-016 — /session-end must commit all modified git-tracked files, not just docs
+**Priority:** High
+**Status:** Applied — v2.1.0
+**Proposed:** 2026-03-01
+**Applied:** 2026-03-01
+
+**Change applied:** Replaced explicit `git add` file list in `/session-end` Step 4 with `git add -u` (stages all tracked modifications) followed by `git add src/ include/ tests/ docs/ Report/ lessonsLearned/ .claude/rules/ CLAUDE.md VAULT-BLUEPRINT.md` (stages new untracked files in tracked directories). Source code in `src/`, `include/`, `tests/` is now committed alongside documentation.
+
+---
+
+### IMP-008 — Add calibration and NVM config section to HARDWARE.md template
+**Priority:** Low
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `## NVM Configuration` section to `docs/HARDWARE.md` template with a blank table for config fields, their defaults, flash offsets, size, and description.
+
+---
+
+### IMP-007 — Add CMakeLists.txt template as alternative to platformio.ini
+**Priority:** Low
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `cmake/CMakeLists.txt` — a CMake template for bare-metal ARM with arm-none-eabi-gcc. Includes MCU flag placeholders, source glob, include directories, .elf/.hex/.bin generation, and size reporting. Commented throughout. Use when not using PlatformIO.
+
+---
+
+### IMP-006 — Add versioning convention to HANDOFF.md template
+**Priority:** Medium
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `Firmware version:` and `Last flash date:` fields to the `## Status` section of `docs/HANDOFF.md` template.
+
+---
+
+### IMP-005 — Add security section to safety.md
+**Priority:** Medium
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `## Security` section to `.claude/rules/safety.md` template with blank subsections for: Credential Storage, TLS / Certificate Handling, Secure Boot, OTA Image Validation. Each subsection has a comment explaining what to fill in.
+
+---
+
+### IMP-004 — Add GitHub Actions CI template
+**Priority:** Medium
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `.github/workflows/ci.yml` — runs `pio test -e native --verbose` on Ubuntu on every push and pull request. Uses PlatformIO cache for fast subsequent runs.
+
+---
+
+### IMP-003 — Add RTOS-specific rules to .claude/rules/
+**Priority:** Medium
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `.claude/rules/rtos.md` — blank FreeRTOS rules template with sections for: Task Naming, Task Stack Sizes, Queue Ownership, ISR-Safe API Usage, Mutex and Semaphore Rules, Timing and Deadlines, Known Errata. Claude fills this in Session 1 only if the project uses an RTOS. The file includes a comment instructing to delete it if no RTOS is used.
+
+---
+
+### IMP-002 — Add platformio.ini template
+**Priority:** High
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:** Added `platformio.ini` with:
+- `[env:target]` — MCU family, framework, upload protocol stubs with commented examples for ESP32, STM32, RP2040
+- `[env:native]` — Unity test framework for host-based unit tests
+- Every option commented with explanation
+
+---
+
+### IMP-001 — Add structured frontmatter to Report and lessonsLearned files
+**Priority:** High
+**Status:** Applied — v3.0.0
+**Proposed:** 2026-02-25
+**Applied:** 2026-03-01
+
+**Change applied:**
+- Added `Report/(TEMPLATE) Report.md` — YAML frontmatter: type, project, date, author, report_type, status, tags. Sections: Summary, Objective, Method, Results (blank table), Analysis, Conclusion, References.
+- Added `lessonsLearned/(TEMPLATE) LessonLearned.md` — YAML frontmatter: type, project, date, severity, status, tags. Sections: What Happened, Root Cause, Impact, Resolution, Prevention, Action Items (blank table).
+
+---
+
+## Applied (v2.0.0)
+
 ### IMP-016 — /session-end must commit all modified git-tracked files, not just docs
 **Priority:** High
 **Status:** Proposed

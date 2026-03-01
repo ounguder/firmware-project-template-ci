@@ -38,6 +38,15 @@
 
 ---
 
+## NVM Configuration
+
+<!-- Non-volatile memory: calibration offsets, device config, provisioning data stored in flash/EEPROM -->
+
+| Field | Default | Flash Offset | Size | Description |
+|-------|---------|-------------|------|-------------|
+
+---
+
 ## Hardware Errata & PCB Notes
 
 | Rev | ID | Issue | Workaround | Status |

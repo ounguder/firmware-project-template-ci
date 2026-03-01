@@ -10,6 +10,64 @@ Versioning scheme:
 
 ---
 
+## [3.0.0] — 2026-03-01
+
+**Major release — new files: /sync-status skill, platformio.ini, CMakeLists.txt, GitHub Actions CI, RTOS rules, Report and LessonLearned templates. Section additions to safety.md, HANDOFF.md, HARDWARE.md.**
+
+Applied improvements: IMP-001, IMP-002, IMP-003, IMP-004, IMP-005, IMP-006, IMP-007, IMP-008, IMP-023
+
+### Files Added
+
+- `.claude/commands/sync-status.md` — new `/sync-status` skill: reads `.vault-sync.lock`, checks PID, reports sync state from `.vault-sync-state.json`
+- `platformio.ini` — PlatformIO template with `[env:target]` (MCU/framework/upload stubs for ESP32, STM32, RP2040) and `[env:native]` (Unity unit tests on host)
+- `cmake/CMakeLists.txt` — CMake template for bare-metal ARM with arm-none-eabi-gcc: MCU flags, source glob, include dirs, .elf/.hex/.bin generation, size reporting
+- `.github/workflows/ci.yml` — GitHub Actions: runs `pio test -e native` on every push and pull request (Ubuntu, PlatformIO cache)
+- `.claude/rules/rtos.md` — blank FreeRTOS rules template: task naming, stack sizes, queue ownership, ISR-safe API, mutex rules, timing. Delete if no RTOS used.
+- `Report/(TEMPLATE) Report.md` — structured report template with YAML frontmatter (type, project, date, author, report_type, status, tags)
+- `lessonsLearned/(TEMPLATE) LessonLearned.md` — structured lesson template with YAML frontmatter (type, project, date, severity, status, tags)
+
+### Sections Added
+
+- `.claude/rules/safety.md` — added `## Security` section: Credential Storage, TLS/Certificate Handling, Secure Boot, OTA Image Validation
+- `docs/HANDOFF.md` — added `Firmware version:` and `Last flash date:` to `## Status`
+- `docs/HARDWARE.md` — added `## NVM Configuration` section with blank table for config fields, defaults, and flash offsets
+
+---
+
+## [2.2.0] — 2026-03-01
+
+**Minor release — docs and workflow updates: rename/delete handling in WORKFLOW.md, vault-sync --clean flag, TEMPLATE-GUIDE.md cleanup, /new-project output summary.**
+
+Applied improvements: IMP-017, IMP-018, IMP-022
+
+### Files Updated
+
+- `WORKFLOW.md` — added "Renaming or deleting files" section: explains manual vault cleanup after rename/delete; documents `python vault-sync.py --clean`
+- `vault-sync.py` — added `--clean` flag: lists files in the vault project folder that are absent locally (no deletions — user decides)
+- `TEMPLATE-GUIDE.md` — removed "Workflow: Starting a New Project", "Workflow: Daily Session", "Workflow: New Frame or Protocol Change" sections (described old pre-vault-sync workflow); replaced with a single `## Workflow` pointer to `WORKFLOW.md`
+- `claude-global-config/commands/new-project.md` — Step 3.4 now summarizes `vault-sync.py --once` output in human-readable form instead of printing raw log lines
+
+---
+
+## [2.1.0] — 2026-03-01
+
+**Minor release — behavioral fixes to existing skills: git staging, vault-sync PID reporting, vault-sync stop on session-end, knowledge scan cap.**
+
+Applied improvements: IMP-016, IMP-019, IMP-020, IMP-021
+
+### Files Updated
+
+- `.claude/commands/session-end.md`:
+  - Step 3 (new): stop vault-sync.py by reading PID from `.vault-sync.lock` and killing the process
+  - Step 4 (git commit): replaced explicit `git add` file list with `git add -u` + `git add src/ include/ tests/ docs/ ...` to stage all tracked modifications and new files in tracked directories. Source code (`src/`, `include/`, `tests/`) is now committed alongside documentation.
+  - Added `Firmware version:` and `Last flash date:` to the HANDOFF.md template inside the skill.
+- `.claude/commands/session-start.md`:
+  - Step 4 (08-Knowledge scan): scan filenames only (not contents); cap at 200 files; print notice if exceeded
+  - Step 5 (vault-sync start): after starting, reads `.vault-sync.lock` to get PID and reports it: *"vault-sync.py started (PID {pid})."*
+- `firmware-init.py` — added warning comment after imports: explains the script is copied into every new project and should only be run from `firmware-project-template/` to initialize a new project
+
+---
+
 ## [2.0.0] — 2026-03-01
 
 **Major release — vault-sync system, automation scripts, skills, and workflow rewrite.**
