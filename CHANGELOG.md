@@ -10,6 +10,20 @@ Versioning scheme:
 
 ---
 
+## [3.1.2] — 2026-03-01
+
+**Patch release — bug fix from live test: vault not synced after Phase 2.**
+
+Source: `bug-new-project-vault-sync-phase2.md`
+Applied to: `claude-global-config/commands/new-project.md` (commit 6439351)
+
+- `new-project.md` — added `python vault-sync.py --once` at the end of Phase 2 "After
+  the interview" section, after writing `docs/DESIGN-REVIEW.md` and before the Review
+  Pause. Previously the vault sync only ran in Phase 3 Step 3.4, leaving the vault
+  stale between Phase 2 and Phase 3 completion.
+
+---
+
 ## [3.1.1] — 2026-03-01
 
 **Patch release — blank template corrections from /simulate-user findings.**
