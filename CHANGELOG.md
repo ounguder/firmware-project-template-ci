@@ -10,6 +10,20 @@ Versioning scheme:
 
 ---
 
+## [3.1.3] — 2026-03-01
+
+**Patch release — CI always-fail bug fix from live test.**
+
+Source: `bug-ci-pio-test-always-fails.md`
+Applied to: `firmware-project-template` (commit efc0921) + CI repo
+
+- `.github/workflows/ci.yml` — replaced unconditional `pio test -e native --verbose`
+  with a conditional check: only runs if `platformio.ini` has a `platform =` line set.
+  Blank template projects, Makefile-based projects, and projects with no automated tests
+  now pass CI cleanly without modification. Updated header comment to match new behavior.
+
+---
+
 ## [3.1.2] — 2026-03-01
 
 **Patch release — bug fix from live test: vault not synced after Phase 2.**
