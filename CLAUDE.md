@@ -59,5 +59,5 @@ Before running `vault-sync.py` on this machine: open `VAULT-BLUEPRINT.md` and fi
 
 ## Current Status
 
-**v3.1.3 — 2026-03-01.** No open improvements.
+**v3.1.4 — 2026-03-01.** No open improvements.
 See @IMPROVEMENTS.md for the backlog. See @CHANGELOG.md for full version history.

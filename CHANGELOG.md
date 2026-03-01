@@ -10,6 +10,18 @@ Versioning scheme:
 
 ---
 
+## [3.1.4] — 2026-03-01
+
+**Patch release — CI conditional check was too broad.**
+
+- `.github/workflows/ci.yml` — first conditional (`^platform\s*=`) matched
+  `platform = native` in `[env:native]`, which is always present in the template.
+  This caused `pio test` to run and fail on every push (same symptom as v3.1.3 bug).
+  Fixed: grep now filters out both empty values and `native` — only a real target
+  platform (espressif32, ststm32, etc.) triggers the test run.
+
+---
+
 ## [3.1.3] — 2026-03-01
 
 **Patch release — CI always-fail bug fix from live test.**
